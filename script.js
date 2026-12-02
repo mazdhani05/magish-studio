@@ -2,14 +2,35 @@ document.addEventListener('DOMContentLoaded', () => {
     // 1. Mobile Navigation Toggle
     const menuToggle = document.getElementById('menuToggle');
     const navLinks = document.getElementById('navLinks');
+    const WA_NUMBER = '6283843115607'; // GANTI
+    const FORM_ENDPOINT = 'https://formspree.io/f/XXXXXXXX'; // GANTI
+
+    const waLink = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+
+    function setMenu(open) {
+        navLinks.classList.toggle('active', open);
+        menuToggle.setAttribute('aria-expanded', String(open));
+        menuToggle.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+    }
 
     menuToggle.addEventListener('click', () => {
-        navLinks.classList.toggle('active');
+        setMenu(!navLinks.classList.contains('active'));
     });
 
-    // Tutup menu mobile saat link diklik
+    // Tutup menu mobile saat link diklik, klik di luar menu, atau tekan Esc
     navLinks.querySelectorAll('a').forEach(link => {
-        link.addEventListener('click', () => navLinks.classList.remove('active'));
+        link.addEventListener('click', () => setMenu(false));
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!navLinks.contains(e.target) && !menuToggle.contains(e.target)) setMenu(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && navLinks.classList.contains('active')) {
+            setMenu(false);
+            menuToggle.focus();
+        }
     });
 
     // 2. Konfigurasi Tarif & Satuan Kalkulator
@@ -68,6 +89,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalPrice = document.getElementById('totalPrice');
     const estDays = document.getElementById('estDays');
     const unitRate = document.getElementById('unitRate');
+    const waQuoteBtn = document.getElementById('waQuoteBtn');
+
+    function quoteMessage() {
+        const dirLabel = currentDirection === 'en-id' ? 'Inggris → Indonesia' : 'Indonesia → Inggris';
+        return `Halo Magish Studio, saya ingin mengajukan lokalisasi untuk kategori ${calcCategory.options[calcCategory.selectedIndex].text} (${dirLabel}) dengan volume ${unitValue.textContent}. Estimasi dari kalkulator: ${totalPrice.textContent}.`;
+    }
 
     let currentDirection = 'en-id';
 
@@ -113,7 +140,13 @@ document.addEventListener('DOMContentLoaded', () => {
         unitValue.textContent = `${qty.toLocaleString('id-ID')} ${cfg.unit}`;
         totalPrice.textContent = formatRupiah(total);
         unitRate.textContent = `${formatRupiah(rate)} / ${cfg.unit.toLowerCase()}`;
-        estDays.textContent = days === 1 ? '1 Hari Kerja' : `${days} - ${days + 1} Hari Kerja`;
+        estDays.textContent = `${days} - ${days + 1} Hari Kerja`;
+
+        // Info untuk pembaca layar
+        wordCountRange.setAttribute('aria-valuetext', unitValue.textContent);
+        btnEnToId.setAttribute('aria-pressed', String(currentDirection === 'en-id'));
+        btnIdToEn.setAttribute('aria-pressed', String(currentDirection === 'id-en'));
+        waQuoteBtn.href = waLink(quoteMessage());
     }
 
     // Event Listeners Kalkulator
@@ -164,8 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
         syncFormDirectionLock();
         formDirection.value = currentDirection;
 
-        const dirLabel = currentDirection === 'en-id' ? 'Inggris → Indonesia' : 'Indonesia → Inggris';
-        clientMessage.value = `Halo Magish Studio, saya ingin mengajukan lokalisasi untuk kategori ${calcCategory.options[calcCategory.selectedIndex].text} (${dirLabel}) dengan volume ${unitValue.textContent}. Estimasi dari kalkulator: ${totalPrice.textContent}.`;
+        clientMessage.value = quoteMessage();
 
         document.getElementById('kontak').scrollIntoView({ behavior: 'smooth' });
     });
@@ -176,8 +208,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     filterButtons.forEach(btn => {
         btn.addEventListener('click', () => {
-            filterButtons.forEach(b => b.classList.remove('active'));
+            filterButtons.forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-pressed', 'false');
+            });
             btn.classList.add('active');
+            btn.setAttribute('aria-pressed', 'true');
 
             const filter = btn.getAttribute('data-filter');
             portfolioCards.forEach(card => {
@@ -193,16 +229,56 @@ document.addEventListener('DOMContentLoaded', () => {
     // 5. Submit Form Kontak & Toast
     const contactForm = document.getElementById('contactForm');
     const toast = document.getElementById('toast');
+    let toastTimer;
 
-    contactForm.addEventListener('submit', (e) => {
+    function showToast(text, isError = false) {
+    toast.textContent = text;
+    toast.classList.toggle('error', isError);
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+    contactForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        toast.classList.add('show');
-        contactForm.reset();
-        syncFormDirectionLock();
+        const submitBtn = contactForm.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Mengirim...';
 
-        setTimeout(() => {
-            toast.classList.remove('show');
-        }, 3500);
+        try {
+            const res = await fetch(FORM_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Accept': 'application/json' },
+                body: new FormData(contactForm)
+            });
+            if (!res.ok) throw new Error('Gagal kirim');
+            showToast('Permintaan penawaran berhasil dikirim!');
+            contactForm.reset();
+            syncFormDirectionLock();
+        } catch (err) {
+            showToast('Gagal mengirim. Coba lagi atau hubungi lewat WhatsApp.', true);
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Kirim Permintaan Penawaran';
+        }
+    });
+    
+    // 6. Tombol WhatsApp
+    const waFormBtn = document.getElementById('waFormBtn');
+    document.getElementById('waFloat').href =
+        waLink('Halo Magish Studio, saya ingin bertanya tentang layanan lokalisasi.');
+
+    waFormBtn.addEventListener('click', (e) => {
+        const msg = clientMessage.value.trim();
+        if (!msg) {
+            e.preventDefault();
+            clientMessage.focus();
+            return;
+        }
+        const name = document.getElementById('clientName').value.trim() || '(nama belum diisi)';
+        const cat = formCategory.options[formCategory.selectedIndex].text;
+        const dir = formDirection.options[formDirection.selectedIndex].text;
+        waFormBtn.href = waLink(`Halo Magish Studio, saya ${name}.\nKategori: ${cat}\nArah: ${dir}\n\n${msg}`);
     });
 
     // Inisialisasi awal

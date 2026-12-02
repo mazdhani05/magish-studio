@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const menuToggle = document.getElementById('menuToggle');
     const navLinks = document.getElementById('navLinks');
     const WA_NUMBER = '6283843115607'; // GANTI
-    const FORM_ENDPOINT = 'https://formspree.io/f/XXXXXXXX'; // GANTI
+    const FORM_ENDPOINT = 'https://formspree.io/f/mjywnejn'; // GANTI
 
     const waLink = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
 
@@ -262,7 +262,7 @@ document.addEventListener('DOMContentLoaded', () => {
             submitBtn.textContent = 'Kirim Permintaan Penawaran';
         }
     });
-    
+
     // 6. Tombol WhatsApp
     const waFormBtn = document.getElementById('waFormBtn');
     document.getElementById('waFloat').href =

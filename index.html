@@ -280,12 +280,37 @@
                             <span id="minUnit">500 Kata</span>
                             <span id="maxUnit">50.000 Kata</span>
                         </div>
+                        <small id="unitNote" class="unit-note" hidden></small>
                     </div>
                     
                      <div class="form-group">
                             <label for="qtyInput" id="qtyLabel">Atau ketik jumlah pastinya</label>
                             <input type="number" id="qtyInput" inputmode="numeric" min="1" step="1">
                         </div>
+
+                        <details class="helper" id="countHelper">
+                        <summary>Belum tahu jumlahnya?</summary>
+                        <div class="helper-body">
+                            <p class="helper-tip" id="helperTip"></p>
+
+                            <div class="form-group">
+                                <label for="convInput" id="convLabel"></label>
+                                <div class="conv-row">
+                                    <input type="number" id="convInput" inputmode="numeric" min="1" step="1">
+                                    <button type="button" class="btn btn-outline btn-sm" id="convApply" disabled>Pakai angka ini</button>
+                                </div>
+                                <small id="convResult" class="helper-result" aria-live="polite"></small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="pasteText">Atau tempel teks naskah untuk dihitung otomatis</label>
+                                <textarea id="pasteText" rows="3" placeholder="Tempel seluruh naskah (bukan cuplikan) agar hitungannya akurat"></textarea>
+                                <small id="pasteResult" class="helper-result" aria-live="polite"></small>
+                                <button type="button" class="btn btn-outline btn-sm helper-apply" id="pasteApply" disabled>Pakai angka ini</button>
+                                <small class="helper-privacy">Teks dihitung di browsermu dan tidak dikirim ke mana pun.</small>
+                            </div>
+                        </div>
+                    </details>
 
                         <div class="form-group">
                             <label class="check-row">
@@ -489,6 +514,11 @@
                     <!-- SESUAIKAN: format file yang benar-benar kamu terima -->
                     <summary>Format file apa yang bisa dikirim?</summary>
                     <p>Novel dan dokumen: .docx, .txt, atau PDF berteks. Manga: halaman dalam PDF atau gambar. Takarir: file .srt atau .ass, atau tautan video. Kirim lewat tautan Google Drive atau Dropbox.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Saya tidak tahu jumlah katanya, bagaimana?</summary>
+                    <p>Tidak masalah. Di kalkulator ada panel “Belum tahu jumlahnya?” yang bisa mengubah jumlah halaman menjadi perkiraan kata, atau menghitung kata dari teks yang kamu tempel. Kamu juga bisa mengirim naskah lewat tautan Drive saat menghubungi kami, lalu kami hitung dan kirim penawaran resmi.</p>
                 </details>
             </div>
         </div>

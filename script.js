@@ -223,6 +223,116 @@ document.addEventListener('DOMContentLoaded', () => {
 
     expressToggle.addEventListener('change', calculateQuote);
 
+        // 2b. Bantuan menghitung jumlah (halaman ke kata, tempel naskah)
+    // GANTI sesuai aturanmu (ini usulan awal)
+    const CONVERT = {
+        novelWordsPerPage: 275,  // novel cetak sekitar 250-300 kata per halaman
+        docWordsPerStdPage: 250  // 1 Halaman Standar dokumen = 250 kata
+    };
+
+    const countHelper = document.getElementById('countHelper');
+    const helperTip = document.getElementById('helperTip');
+    const convInput = document.getElementById('convInput');
+    const convLabel = document.getElementById('convLabel');
+    const convApply = document.getElementById('convApply');
+    const convResult = document.getElementById('convResult');
+    const pasteText = document.getElementById('pasteText');
+    const pasteResult = document.getElementById('pasteResult');
+    const pasteApply = document.getElementById('pasteApply');
+    const unitNote = document.getElementById('unitNote');
+
+    let convValue = null;
+    let pasteValue = null;
+
+    const fmt = (n) => n.toLocaleString('id-ID');
+
+    function setQty(v) {
+        const cfg = pricingConfig[calcCategory.value];
+        v = Math.min(Math.max(Math.round(v), 1), cfg.max * HARD_MAX_FACTOR);
+        qty = v;
+        qtyInput.value = v;
+        wordCountRange.value = Math.min(Math.max(v, cfg.min), cfg.max);
+        calculateQuote();
+    }
+
+    // kata menjadi satuan kalkulator
+    function wordsToUnit(words) {
+        if (calcCategory.value === 'document') {
+            return Math.max(1, Math.ceil(words / CONVERT.docWordsPerStdPage));
+        }
+        return words;
+    }
+
+    function updateHelper() {
+        const cat = calcCategory.value;
+        countHelper.hidden = !(cat === 'novel' || cat === 'document');
+        unitNote.hidden = cat !== 'document';
+
+        convInput.value = '';
+        pasteText.value = '';
+        convResult.textContent = '';
+        pasteResult.textContent = '';
+        convValue = pasteValue = null;
+        convApply.disabled = pasteApply.disabled = true;
+
+        const wordTip = 'Cek jumlah kata di Microsoft Word (tab Review, lalu Word Count) atau Google Docs (Ctrl+Shift+C, di Mac Cmd+Shift+C). Hitung dari naskah asli sebelum diterjemahkan.';
+
+        if (cat === 'novel') {
+            helperTip.textContent = wordTip;
+            convLabel.textContent = 'Hanya tahu jumlah halaman? Ketik di sini';
+            convInput.placeholder = 'Jumlah halaman';
+        } else if (cat === 'document') {
+            helperTip.textContent = `${wordTip} Satu halaman A4 spasi tunggal biasanya sekitar 2 halaman standar.`;
+            convLabel.textContent = 'Sudah tahu jumlah kata? Ketik di sini';
+            convInput.placeholder = 'Jumlah kata';
+            unitNote.textContent = `1 Halaman Standar = ${CONVERT.docWordsPerStdPage} kata.`;
+        }
+    }
+
+    convInput.addEventListener('input', () => {
+        const n = parseInt(convInput.value, 10);
+        if (Number.isNaN(n) || n < 1) {
+            convValue = null;
+            convResult.textContent = '';
+            convApply.disabled = true;
+            return;
+        }
+        if (calcCategory.value === 'novel') {
+            convValue = n * CONVERT.novelWordsPerPage;
+            convResult.textContent = `≈ ${fmt(convValue)} kata (perkiraan, ${CONVERT.novelWordsPerPage} kata per halaman)`;
+        } else {
+            convValue = wordsToUnit(n);
+            convResult.textContent = `≈ ${fmt(convValue)} Halaman Standar`;
+        }
+        convApply.disabled = false;
+    });
+
+    convApply.addEventListener('click', () => {
+        if (convValue) setQty(convValue);
+    });
+
+    pasteText.addEventListener('input', () => {
+        const words = pasteText.value.trim().split(/\s+/).filter(Boolean).length;
+        if (!words) {
+            pasteValue = null;
+            pasteResult.textContent = '';
+            pasteApply.disabled = true;
+            return;
+        }
+        pasteValue = wordsToUnit(words);
+        pasteResult.textContent = calcCategory.value === 'document'
+            ? `${fmt(words)} kata ≈ ${fmt(pasteValue)} Halaman Standar`
+            : `${fmt(words)} kata terhitung`;
+        pasteApply.disabled = false;
+    });
+
+    pasteApply.addEventListener('click', () => {
+        if (pasteValue) setQty(pasteValue);
+    });
+
+    calcCategory.addEventListener('change', updateHelper);
+    updateHelper();
+
     // 3. Sinkronisasi ke Form Kontak
     const applyQuoteBtn = document.getElementById('applyQuoteBtn');
     const formCategory = document.getElementById('formCategory');

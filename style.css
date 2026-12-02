@@ -839,3 +839,270 @@ code {
     .calc-result .btn + .btn {
         margin-top: 10px;
     }
+
+        /* ===== ALUR PEMESANAN ===== */
+    .steps {
+        list-style: none;
+        counter-reset: step;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+    }
+
+    .step {
+        counter-increment: step;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 24px;
+    }
+
+    .step::before {
+        content: counter(step);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--purple);
+        color: #fff;
+        font-weight: 800;
+        margin-bottom: 14px;
+    }
+
+    .step h3 {
+        font-size: 1.05rem;
+        margin-bottom: 8px;
+    }
+
+    .step p {
+        color: var(--text-muted);
+        font-size: 0.92rem;
+    }
+
+    /* ===== PORTOFOLIO: sebelum / sesudah ===== */
+    .ba {
+        margin-top: 16px;
+        display: grid;
+        gap: 10px;
+    }
+
+    .ba-block {
+        background: var(--bg-navy);
+        border-left: 4px solid var(--purple);
+        border-radius: 10px;
+        padding: 14px 16px;
+    }
+
+    .ba-block.after {
+        border-left-color: var(--gold);
+    }
+
+    .ba-label {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+    }
+
+    .portfolio-card .ba-block p {
+        color: var(--text-white);
+        font-size: 0.92rem;
+    }
+
+    .portfolio-card .ba-block p + p {
+        margin-top: 6px;
+    }
+
+    .portfolio-card .ba-note {
+        margin-top: 12px;
+        font-size: 0.82rem;
+    }
+
+    .ba-note strong {
+        color: var(--gold);
+    }
+
+    /* ===== FAQ ===== */
+    .faq-list {
+        max-width: 800px;
+        margin: 0 auto;
+        display: grid;
+        gap: 12px;
+    }
+
+    .faq-item {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+    }
+
+    .faq-item[open] {
+        border-color: rgba(251, 192, 45, 0.4);
+    }
+
+    .faq-item summary {
+        cursor: pointer;
+        list-style: none;
+        padding: 18px 22px;
+        font-weight: 600;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .faq-item summary::after {
+        content: '+';
+        color: var(--gold);
+        font-size: 1.4rem;
+        line-height: 1;
+        flex-shrink: 0;
+    }
+
+    .faq-item[open] summary::after {
+        content: '–';
+    }
+
+    .faq-item p {
+        padding: 0 22px 20px;
+        color: var(--text-muted);
+        font-size: 0.94rem;
+    }
+
+    /* ===== TIPOGRAFI: judul serif ===== */
+    :root {
+        --font-heading: 'Newsreader', Georgia, 'Times New Roman', serif;
+    }
+
+    h1, h2 {
+        font-family: var(--font-heading);
+        font-weight: 600;
+        letter-spacing: -0.01em;
+    }
+
+    .hero h1 {
+        font-weight: 700;
+        font-size: 3rem;
+        line-height: 1.15;
+    }
+
+    .section-header h2 {
+        font-size: 2.3rem;
+    }
+
+    @media (max-width: 860px) {
+        .hero h1 { font-size: 2.3rem; }
+        .section-header h2 { font-size: 1.9rem; }
+    }
+
+    /* ===== IKON SVG ===== */
+    .icon {
+        width: 26px;
+        height: 26px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+    }
+
+    .icon-sm {
+        width: 18px;
+        height: 18px;
+    }
+
+    .icon-box {
+        color: var(--gold);
+    }
+
+    .contact-details li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .contact-details .icon {
+        color: var(--gold);
+    }
+
+    .wa-float {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* ===== HERO CARD: contoh terjemahan ===== */
+    .hero .hero-card-title {
+        font-family: var(--font-heading);
+        font-size: 1.3rem;
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--text-white);
+        margin-bottom: 4px;
+    }
+
+    .hero-card .ba {
+        margin-top: 14px;
+    }
+
+    .hero .hero-card .ba-block p {
+        color: var(--text-white);
+        font-size: 0.97rem;
+        margin-bottom: 0;
+    }
+
+    .hero .hero-card .ba-note {
+        font-size: 0.84rem;
+        margin: 12px 0 0;
+    }
+
+    .hero-card-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    /* ===== KALKULATOR: input angka + ekspres ===== */
+    input[type="number"] {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-navy);
+        color: var(--text-white);
+        font-family: inherit;
+        font-size: 0.95rem;
+    }
+
+    .form-group .check-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        cursor: pointer;
+    }
+
+    .check-row input {
+        width: 18px;
+        height: 18px;
+        margin-top: 3px;
+        accent-color: var(--gold);
+        flex-shrink: 0;
+    }
+
+    .check-row small {
+        display: block;
+        margin-top: 2px;
+        font-weight: 400;
+        color: var(--text-muted);
+    }

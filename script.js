@@ -2,8 +2,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // 1. Mobile Navigation Toggle
     const menuToggle = document.getElementById('menuToggle');
     const navLinks = document.getElementById('navLinks');
-    const WA_NUMBER = '6283843115607'; // GANTI
-    const FORM_ENDPOINT = 'https://formspree.io/f/mjywnejn'; // GANTI
+    const WA_NUMBER = '62895403151482';
+    // const FORM_ENDPOINT = 'https://formspree.io/f/mjywnejn';
+    const FORM_ENDPOINT = 'https://formspree.io/f/xxxxxxx';
 
     const waLink = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
 
